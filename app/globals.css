@@ -1,6 +1,12 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+
+.browser-recovery { max-width: 36rem; margin: 10vh auto; padding: 24px; color: #edf0e9; background: #17212b; border-radius: 16px; }
+.browser-recovery h1 { font-size: 28px; line-height: 1.25; }
+.browser-recovery p { margin: 20px 0; line-height: 1.6; }
+.browser-recovery button { min-height: 44px; padding: 12px 20px; background: #c1dfe5; color: #172c34; border-radius: 8px; }
+.scene-host canvas { touch-action: none; -webkit-user-select: none; user-select: none; }
 @custom-variant dark (&:is(.dark *));
 @theme inline {
   --color-background: var(--background);

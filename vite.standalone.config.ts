@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('.', import.meta.url)) } },
   css: { postcss: { plugins: [tailwindcss()] } },
   build: {
+    target: 'safari16.4',
+    cssTarget: 'safari16.4',
     outDir: 'dist-selfhost',
     emptyOutDir: true,
     chunkSizeWarningLimit: 900,

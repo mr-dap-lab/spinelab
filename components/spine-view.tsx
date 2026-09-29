@@ -120,15 +120,20 @@ export default function SpineView(props: SceneProps) {
           const fill = new T.DirectionalLight(0xf0e8dc, 0.65);
           fill.position.set(6, -4, 12);
           scene.add(fill);
-          const composer = new EffectComposer(renderer),
-            ao = new SSAOPass(scene, camera, 1, 1);
-          ao.enabled = !matchMedia('(max-width: 700px)').matches;
-          ao.kernelRadius = 0.32;
-          ao.minDistance = 0.0002;
-          ao.maxDistance = 0.03;
-          composer.addPass(new RenderPass(scene, camera));
-          composer.addPass(ao);
-          composer.addPass(new OutputPass());
+          // Post-processing needs renderable floating-point textures, beyond
+          // WebGL 2 itself. Keep anatomy available on devices lacking them.
+          const supportsPostProcessing = renderer.extensions.has('EXT_color_buffer_float');
+          const composer = supportsPostProcessing ? new EffectComposer(renderer) : null;
+          const ao = composer ? new SSAOPass(scene, camera, 1, 1) : null;
+          if (composer && ao) {
+            ao.enabled = !matchMedia('(max-width: 700px)').matches;
+            ao.kernelRadius = 0.32;
+            ao.minDistance = 0.0002;
+            ao.maxDistance = 0.03;
+            composer.addPass(new RenderPass(scene, camera));
+            composer.addPass(ao);
+            composer.addPass(new OutputPass());
+          }
           const compass = document.createElement('canvas');
           compass.className = 'atlas-compass';
           compass.width = 180;
@@ -273,7 +278,7 @@ export default function SpineView(props: SceneProps) {
 
             bodyRig = null;
             const enabled = latest.current.body?.enabled;
-            ao.enabled = !enabled && !matchMedia('(max-width: 700px)').matches;
+            if (ao) ao.enabled = !enabled && !matchMedia('(max-width: 700px)').matches;
             model = anatomy.buildSpine(enabled ? {...next, focus:false, cutaway:false, tissueSection:false, separation:0} : next, parts);
             if(enabled) {
               bodyRig = createBodyMotion(model, parts, bodySurface);
@@ -297,7 +302,7 @@ export default function SpineView(props: SceneProps) {
               h = container.clientHeight;
             if (!w || !h) return;
             renderer.setSize(w, h);
-            composer.setSize(w, h);
+            composer?.setSize(w, h);
             const previousAspect = camera.aspect;
             camera.aspect = w / h;
             if (model && camera.aspect < previousAspect) {
@@ -496,7 +501,8 @@ export default function SpineView(props: SceneProps) {
             }
             const moved = controls.update();
             if (needsRender || moved || tween) {
-              composer.render();
+              if (composer) composer.render();
+              else renderer.render(scene, camera);
               drawCompass();
               needsRender = false;
             }
@@ -524,8 +530,8 @@ export default function SpineView(props: SceneProps) {
             controls.removeEventListener('change', publish);
             controls.dispose();
             anatomy.disposeModel(model.group);
-            ao.dispose();
-            composer.dispose();
+            composer?.passes.forEach(pass => pass.dispose());
+            composer?.dispose();
             renderer.dispose();
             compass.remove();
             renderer.domElement.removeEventListener(

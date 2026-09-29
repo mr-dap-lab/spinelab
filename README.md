@@ -65,6 +65,8 @@ The anatomical source files can be rebuilt with `python3 scripts/download-anatom
 
 ## Validation
 
+Browser compatibility target: Safari 16.4+ (macOS and iOS), with WebGL 2 available. Both production builds target Safari 16.4 syntax. Devices without floating-point color-buffer support use direct rendering instead of the optional post-processing pipeline. A client rendering error displays a reload action rather than clearing the entire interface. These compatibility paths do not replace testing on physical Safari devices.
+
 ```sh
 npm test
 npm run build

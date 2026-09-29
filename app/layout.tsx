@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import AppErrorBoundary from '@/components/app-error-boundary';
 export const metadata: Metadata = {
   title: 'SpineLab — Anatomy Atlas',
   icons: { icon: '/favicon.svg' },
@@ -13,7 +14,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className="dark">
-      <body>{children}</body>
+      <body><AppErrorBoundary>{children}</AppErrorBoundary></body>
     </html>
   );
 }
